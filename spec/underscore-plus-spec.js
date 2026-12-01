@@ -1,3 +1,6 @@
+const assert = require("node:assert/strict");
+const { beforeEach, describe, it } = require("node:test");
+
 var _;
 
 _ = require("../lib/underscore-plus.js");
@@ -6,11 +9,11 @@ describe("underscore extensions", function () {
   it("exposes writable CommonJS methods for spies and test doubles", function () {
     var descriptor, originalDebounce, replacement;
     descriptor = Object.getOwnPropertyDescriptor(_, "debounce");
-    expect(descriptor.writable).toBe(true);
+    assert.equal(descriptor.writable, true);
     originalDebounce = _.debounce;
     replacement = function () {};
     _.debounce = replacement;
-    expect(_.debounce).toBe(replacement);
+    assert.equal(_.debounce, replacement);
     return (_.debounce = originalDebounce);
   });
   describe("::adviseBefore(object, methodName, advice)", function () {
@@ -29,184 +32,192 @@ describe("underscore extensions", function () {
         return calls.push(["advice", this, args]);
       });
       object.method(1, 2, 3);
-      return expect(calls).toEqual([
+      assert.deepEqual(calls, [
         ["advice", object, [1, 2, 3]],
         ["original", object, [1, 2, 3]],
       ]);
     });
-    return it("cancels the original method's invocation if the advice returns false", function () {
+    it("cancels the original method's invocation if the advice returns false", function () {
       _.adviseBefore(object, "method", function () {
         return false;
       });
       object.method(1, 2, 3);
-      return expect(calls).toEqual([]);
+      assert.deepEqual(calls, []);
     });
   });
   describe("::endsWith(string, ending)", function () {
-    return it("returns whether the given string ends with the given suffix", function () {
-      expect(_.endsWith("test.txt", ".txt")).toBeTruthy();
-      expect(_.endsWith("test.txt", "txt")).toBeTruthy();
-      expect(_.endsWith("test.txt", "test.txt")).toBeTruthy();
-      expect(_.endsWith("test.txt", "")).toBeTruthy();
-      expect(_.endsWith("test.txt", ".txt2")).toBeFalsy();
-      expect(_.endsWith("test.txt", ".tx")).toBeFalsy();
-      return expect(_.endsWith("test.txt", "test")).toBeFalsy();
+    it("returns whether the given string ends with the given suffix", function () {
+      assert.ok(_.endsWith("test.txt", ".txt"));
+      assert.ok(_.endsWith("test.txt", "txt"));
+      assert.ok(_.endsWith("test.txt", "test.txt"));
+      assert.ok(_.endsWith("test.txt", ""));
+      assert.ok(!_.endsWith("test.txt", ".txt2"));
+      assert.ok(!_.endsWith("test.txt", ".tx"));
+      assert.ok(!_.endsWith("test.txt", "test"));
     });
   });
   describe("::camelize(string)", function () {
-    return it("converts `string` to camel case", function () {
-      expect(_.camelize("corey_dale_johnson")).toBe("coreyDaleJohnson");
-      expect(_.camelize("corey-dale-johnson")).toBe("coreyDaleJohnson");
-      expect(_.camelize("corey_dale-johnson")).toBe("coreyDaleJohnson");
-      expect(_.camelize("coreyDaleJohnson")).toBe("coreyDaleJohnson");
-      return expect(_.camelize("CoreyDaleJohnson")).toBe("CoreyDaleJohnson");
+    it("converts `string` to camel case", function () {
+      assert.equal(_.camelize("corey_dale_johnson"), "coreyDaleJohnson");
+      assert.equal(_.camelize("corey-dale-johnson"), "coreyDaleJohnson");
+      assert.equal(_.camelize("corey_dale-johnson"), "coreyDaleJohnson");
+      assert.equal(_.camelize("coreyDaleJohnson"), "coreyDaleJohnson");
+      assert.equal(_.camelize("CoreyDaleJohnson"), "CoreyDaleJohnson");
     });
   });
   describe("::dasherize(string)", function () {
-    return it("converts `string` to use dashes", function () {
-      expect(_.dasherize("corey_dale_johnson")).toBe("corey-dale-johnson");
-      expect(_.dasherize("coreyDaleJohnson")).toBe("corey-dale-johnson");
-      expect(_.dasherize("CoreyDaleJohnson")).toBe("corey-dale-johnson");
-      return expect(_.dasherize("corey-dale-johnson")).toBe("corey-dale-johnson");
+    it("converts `string` to use dashes", function () {
+      assert.equal(_.dasherize("corey_dale_johnson"), "corey-dale-johnson");
+      assert.equal(_.dasherize("coreyDaleJohnson"), "corey-dale-johnson");
+      assert.equal(_.dasherize("CoreyDaleJohnson"), "corey-dale-johnson");
+      assert.equal(_.dasherize("corey-dale-johnson"), "corey-dale-johnson");
     });
   });
   describe("::underscore(string)", function () {
-    return it("converts `string` to use underscores", function () {
-      expect(_.underscore("")).toBe("");
-      expect(_.underscore(null)).toBe("");
-      expect(_.underscore()).toBe("");
-      expect(_.underscore("a_b")).toBe("a_b");
-      expect(_.underscore("A_b")).toBe("a_b");
-      expect(_.underscore("a-b")).toBe("a_b");
-      expect(_.underscore("TheOffice")).toBe("the_office");
-      expect(_.underscore("theOffice")).toBe("the_office");
-      expect(_.underscore("test")).toBe("test");
-      expect(_.underscore(" test ")).toBe(" test ");
-      expect(_.underscore("--ParksAndRec")).toBe("__parks_and_rec");
-      expect(_.underscore("corey-dale-johnson")).toBe("corey_dale_johnson");
-      expect(_.underscore("coreyDaleJohnson")).toBe("corey_dale_johnson");
-      expect(_.underscore("CoreyDaleJohnson")).toBe("corey_dale_johnson");
-      return expect(_.underscore("corey_dale_johnson")).toBe("corey_dale_johnson");
+    it("converts `string` to use underscores", function () {
+      assert.equal(_.underscore(""), "");
+      assert.equal(_.underscore(null), "");
+      assert.equal(_.underscore(), "");
+      assert.equal(_.underscore("a_b"), "a_b");
+      assert.equal(_.underscore("A_b"), "a_b");
+      assert.equal(_.underscore("a-b"), "a_b");
+      assert.equal(_.underscore("TheOffice"), "the_office");
+      assert.equal(_.underscore("theOffice"), "the_office");
+      assert.equal(_.underscore("test"), "test");
+      assert.equal(_.underscore(" test "), " test ");
+      assert.equal(_.underscore("--ParksAndRec"), "__parks_and_rec");
+      assert.equal(_.underscore("corey-dale-johnson"), "corey_dale_johnson");
+      assert.equal(_.underscore("coreyDaleJohnson"), "corey_dale_johnson");
+      assert.equal(_.underscore("CoreyDaleJohnson"), "corey_dale_johnson");
+      assert.equal(_.underscore("corey_dale_johnson"), "corey_dale_johnson");
     });
   });
   describe("::spliceWithArray(originalArray, start, length, insertedArray, chunkSize)", function () {
     describe("when the inserted array is smaller than the chunk size", function () {
-      return it("splices the array in place", function () {
+      it("splices the array in place", function () {
         var array;
         array = ["a", "b", "c"];
         _.spliceWithArray(array, 1, 1, ["v", "w", "x", "y", "z"], 100);
-        return expect(array).toEqual(["a", "v", "w", "x", "y", "z", "c"]);
+        assert.deepEqual(array, ["a", "v", "w", "x", "y", "z", "c"]);
       });
     });
-    return describe("when the inserted array is larger than the chunk size", function () {
-      return it("splices the array in place one chunk at a time (to avoid stack overflows)", function () {
+    describe("when the inserted array is larger than the chunk size", function () {
+      it("splices the array in place one chunk at a time (to avoid stack overflows)", function () {
         var array;
         array = ["a", "b", "c"];
         _.spliceWithArray(array, 1, 1, ["v", "w", "x", "y", "z"], 2);
-        return expect(array).toEqual(["a", "v", "w", "x", "y", "z", "c"]);
+        assert.deepEqual(array, ["a", "v", "w", "x", "y", "z", "c"]);
       });
     });
   });
   describe("::humanizeEventName(eventName)", function () {
     describe("when no namespace exists", function () {
-      return it("undasherizes and capitalizes the event name", function () {
-        expect(_.humanizeEventName("nonamespace")).toBe("Nonamespace");
-        return expect(_.humanizeEventName("no-name-space")).toBe("No Name Space");
+      it("undasherizes and capitalizes the event name", function () {
+        assert.equal(_.humanizeEventName("nonamespace"), "Nonamespace");
+        assert.equal(_.humanizeEventName("no-name-space"), "No Name Space");
       });
     });
     describe("when a namespaces exists", function () {
-      return it("space separates the undasherized/capitalized versions of the namespace and event name", function () {
-        expect(_.humanizeEventName("space:final-frontier")).toBe("Space: Final Frontier");
-        return expect(_.humanizeEventName("star-trek:the-next-generation")).toBe(
+      it("space separates the undasherized/capitalized versions of the namespace and event name", function () {
+        assert.equal(_.humanizeEventName("space:final-frontier"), "Space: Final Frontier");
+        assert.equal(
+          _.humanizeEventName("star-trek:the-next-generation"),
           "Star Trek: The Next Generation",
         );
       });
     });
-    return describe("when a segment is an acronym", function () {
+    describe("when a segment is an acronym", function () {
       it("spells it in both halves of the name", function () {
-        expect(_.humanizeEventName("pdf-view:open-tex")).toBe("PDF View: Open TeX");
-        expect(_.humanizeEventName("sqlite-view:execute-query")).toBe("SQLite View: Execute Query");
-        expect(_.humanizeEventName("sofistik-tools:ifc-export")).toBe("SOFiSTiK Tools: IFC Export");
-        expect(_.humanizeEventName("autoclose-html:toggle")).toBe("Autoclose HTML: Toggle");
-        return expect(_.humanizeEventName("jupyter-repl")).toBe("Jupyter REPL");
+        assert.equal(_.humanizeEventName("pdf-view:open-tex"), "PDF View: Open TeX");
+        assert.equal(
+          _.humanizeEventName("sqlite-view:execute-query"),
+          "SQLite View: Execute Query",
+        );
+        assert.equal(
+          _.humanizeEventName("sofistik-tools:ifc-export"),
+          "SOFiSTiK Tools: IFC Export",
+        );
+        assert.equal(_.humanizeEventName("autoclose-html:toggle"), "Autoclose HTML: Toggle");
+        assert.equal(_.humanizeEventName("jupyter-repl"), "Jupyter REPL");
       });
       it("leaves a single domain's jargon to that domain", function () {
         // WPS is SOFiSTiK's, and is spelled by a displayName in the package
         // that owns the command rather than by a word every consumer carries.
-        return expect(_.humanizeEventName("sofistik-tools:calculation-wps")).toBe(
+        assert.equal(
+          _.humanizeEventName("sofistik-tools:calculation-wps"),
           "SOFiSTiK Tools: Calculation Wps",
         );
       });
-      return it("only matches a whole segment", function () {
-        expect(_.humanizeEventName("application:hide")).toBe("Application: Hide");
-        return expect(_.humanizeEventName("editor:fold-all")).toBe("Editor: Fold All");
+      it("only matches a whole segment", function () {
+        assert.equal(_.humanizeEventName("application:hide"), "Application: Hide");
+        assert.equal(_.humanizeEventName("editor:fold-all"), "Editor: Fold All");
       });
     });
   });
   describe("::titleize(string)", function () {
     it("undasherizes and capitalizes each word", function () {
-      expect(_.titleize("no-name-space")).toBe("No Name Space");
-      return expect(_.titleize("")).toBe("");
+      assert.equal(_.titleize("no-name-space"), "No Name Space");
+      assert.equal(_.titleize(""), "");
     });
-    return it("spells the words with a casing of their own", function () {
-      expect(_.titleize("latex-tools")).toBe("LaTeX Tools");
-      expect(_.titleize("ide-graphql")).toBe("IDE GraphQL");
-      expect(_.titleize("sqlite-view")).toBe("SQLite View");
-      return expect(_.titleize("vscode-theme")).toBe("VS Code Theme");
+    it("spells the words with a casing of their own", function () {
+      assert.equal(_.titleize("latex-tools"), "LaTeX Tools");
+      assert.equal(_.titleize("ide-graphql"), "IDE GraphQL");
+      assert.equal(_.titleize("sqlite-view"), "SQLite View");
+      assert.equal(_.titleize("vscode-theme"), "VS Code Theme");
     });
   });
   describe("::humanizeKeystroke(keystroke)", function () {
     it("replaces single keystroke", function () {
-      expect(_.humanizeKeystroke("cmd-O", "darwin")).toEqual("⌘O");
-      expect(_.humanizeKeystroke("cmd-O", "linux")).toEqual("Cmd+O");
-      expect(_.humanizeKeystroke("cmd-shift-up", "darwin")).toEqual("⌘⇧↑");
-      expect(_.humanizeKeystroke("cmd-shift-up", "linux")).toEqual("Cmd+Shift+Up");
-      expect(_.humanizeKeystroke("cmd-option-down", "darwin")).toEqual("⌘⌥↓");
-      expect(_.humanizeKeystroke("cmd-option-down", "linux")).toEqual("Cmd+Alt+Down");
-      expect(_.humanizeKeystroke("cmd-option-left", "darwin")).toEqual("⌘⌥←");
-      expect(_.humanizeKeystroke("cmd-option-left", "linux")).toEqual("Cmd+Alt+Left");
-      expect(_.humanizeKeystroke("cmd-option-right", "darwin")).toEqual("⌘⌥→");
-      expect(_.humanizeKeystroke("cmd-option-right", "linux")).toEqual("Cmd+Alt+Right");
-      expect(_.humanizeKeystroke("cmd-o", "darwin")).toEqual("⌘O");
-      expect(_.humanizeKeystroke("cmd-o", "linux")).toEqual("Cmd+O");
-      expect(_.humanizeKeystroke("ctrl-2", "darwin")).toEqual("⌃2");
-      expect(_.humanizeKeystroke("ctrl-2", "linux")).toEqual("Ctrl+2");
-      expect(_.humanizeKeystroke("cmd-space", "darwin")).toEqual("⌘space");
-      expect(_.humanizeKeystroke("cmd-space", "linux")).toEqual("Cmd+Space");
-      expect(_.humanizeKeystroke("cmd-|", "darwin")).toEqual("⌘⇧\\");
-      expect(_.humanizeKeystroke("cmd-|", "linux")).toEqual("Cmd+Shift+\\");
-      expect(_.humanizeKeystroke("cmd-}", "darwin")).toEqual("⌘⇧]");
-      expect(_.humanizeKeystroke("cmd-}", "linux")).toEqual("Cmd+Shift+]");
-      expect(_.humanizeKeystroke("cmd--", "darwin")).toEqual("⌘-");
-      return expect(_.humanizeKeystroke("cmd--", "linux")).toEqual("Cmd+-");
+      assert.deepEqual(_.humanizeKeystroke("cmd-O", "darwin"), "⌘O");
+      assert.deepEqual(_.humanizeKeystroke("cmd-O", "linux"), "Cmd+O");
+      assert.deepEqual(_.humanizeKeystroke("cmd-shift-up", "darwin"), "⌘⇧↑");
+      assert.deepEqual(_.humanizeKeystroke("cmd-shift-up", "linux"), "Cmd+Shift+Up");
+      assert.deepEqual(_.humanizeKeystroke("cmd-option-down", "darwin"), "⌘⌥↓");
+      assert.deepEqual(_.humanizeKeystroke("cmd-option-down", "linux"), "Cmd+Alt+Down");
+      assert.deepEqual(_.humanizeKeystroke("cmd-option-left", "darwin"), "⌘⌥←");
+      assert.deepEqual(_.humanizeKeystroke("cmd-option-left", "linux"), "Cmd+Alt+Left");
+      assert.deepEqual(_.humanizeKeystroke("cmd-option-right", "darwin"), "⌘⌥→");
+      assert.deepEqual(_.humanizeKeystroke("cmd-option-right", "linux"), "Cmd+Alt+Right");
+      assert.deepEqual(_.humanizeKeystroke("cmd-o", "darwin"), "⌘O");
+      assert.deepEqual(_.humanizeKeystroke("cmd-o", "linux"), "Cmd+O");
+      assert.deepEqual(_.humanizeKeystroke("ctrl-2", "darwin"), "⌃2");
+      assert.deepEqual(_.humanizeKeystroke("ctrl-2", "linux"), "Ctrl+2");
+      assert.deepEqual(_.humanizeKeystroke("cmd-space", "darwin"), "⌘space");
+      assert.deepEqual(_.humanizeKeystroke("cmd-space", "linux"), "Cmd+Space");
+      assert.deepEqual(_.humanizeKeystroke("cmd-|", "darwin"), "⌘⇧\\");
+      assert.deepEqual(_.humanizeKeystroke("cmd-|", "linux"), "Cmd+Shift+\\");
+      assert.deepEqual(_.humanizeKeystroke("cmd-}", "darwin"), "⌘⇧]");
+      assert.deepEqual(_.humanizeKeystroke("cmd-}", "linux"), "Cmd+Shift+]");
+      assert.deepEqual(_.humanizeKeystroke("cmd--", "darwin"), "⌘-");
+      assert.deepEqual(_.humanizeKeystroke("cmd--", "linux"), "Cmd+-");
     });
     it("uses only explicit shift modifiers for letters", function () {
-      expect(_.humanizeKeystroke("cmd-shift-p", "darwin")).toEqual("⌘⇧P");
-      return expect(_.humanizeKeystroke("cmd-shift-p", "linux")).toEqual("Cmd+Shift+P");
+      assert.deepEqual(_.humanizeKeystroke("cmd-shift-p", "darwin"), "⌘⇧P");
+      assert.deepEqual(_.humanizeKeystroke("cmd-shift-p", "linux"), "Cmd+Shift+P");
     });
     it("replaces multiple keystrokes", function () {
-      expect(_.humanizeKeystroke("cmd-o cmd-n", "darwin")).toEqual("⌘O ⌘N");
-      expect(_.humanizeKeystroke("cmd-o cmd-n", "linux")).toEqual("Cmd+O Cmd+N");
-      expect(_.humanizeKeystroke("cmd-shift-- cmd-n", "darwin")).toEqual("⌘⇧- ⌘N");
-      expect(_.humanizeKeystroke("cmd-shift-- cmd-n", "linux")).toEqual("Cmd+Shift+- Cmd+N");
-      expect(_.humanizeKeystroke("cmd-k right", "darwin")).toEqual("⌘K →");
-      return expect(_.humanizeKeystroke("cmd-k right", "linux")).toEqual("Cmd+K Right");
+      assert.deepEqual(_.humanizeKeystroke("cmd-o cmd-n", "darwin"), "⌘O ⌘N");
+      assert.deepEqual(_.humanizeKeystroke("cmd-o cmd-n", "linux"), "Cmd+O Cmd+N");
+      assert.deepEqual(_.humanizeKeystroke("cmd-shift-- cmd-n", "darwin"), "⌘⇧- ⌘N");
+      assert.deepEqual(_.humanizeKeystroke("cmd-shift-- cmd-n", "linux"), "Cmd+Shift+- Cmd+N");
+      assert.deepEqual(_.humanizeKeystroke("cmd-k right", "darwin"), "⌘K →");
+      assert.deepEqual(_.humanizeKeystroke("cmd-k right", "linux"), "Cmd+K Right");
     });
     it("formats function keys", function () {
-      expect(_.humanizeKeystroke("cmd-f2", "darwin")).toEqual("⌘F2");
-      return expect(_.humanizeKeystroke("cmd-f2", "linux")).toEqual("Cmd+F2");
+      assert.deepEqual(_.humanizeKeystroke("cmd-f2", "darwin"), "⌘F2");
+      assert.deepEqual(_.humanizeKeystroke("cmd-f2", "linux"), "Cmd+F2");
     });
     it("handles junk input", function () {
-      expect(_.humanizeKeystroke()).toEqual(void 0);
-      expect(_.humanizeKeystroke(null)).toEqual(null);
-      return expect(_.humanizeKeystroke("")).toEqual("");
+      assert.deepEqual(_.humanizeKeystroke(), void 0);
+      assert.deepEqual(_.humanizeKeystroke(null), null);
+      assert.deepEqual(_.humanizeKeystroke(""), "");
     });
-    return it("resolves cmdorctrl to cmd symbol on darwin and Ctrl on other platforms", function () {
-      expect(_.humanizeKeystroke("cmdorctrl-f", "darwin")).toEqual("⌘F");
-      expect(_.humanizeKeystroke("cmdorctrl-f", "linux")).toEqual("Ctrl+F");
-      expect(_.humanizeKeystroke("cmdorctrl-f", "win32")).toEqual("Ctrl+F");
-      expect(_.humanizeKeystroke("cmdorctrl-shift-f", "darwin")).toEqual("⌘⇧F");
-      return expect(_.humanizeKeystroke("cmdorctrl-shift-f", "linux")).toEqual("Ctrl+Shift+F");
+    it("resolves cmdorctrl to cmd symbol on darwin and Ctrl on other platforms", function () {
+      assert.deepEqual(_.humanizeKeystroke("cmdorctrl-f", "darwin"), "⌘F");
+      assert.deepEqual(_.humanizeKeystroke("cmdorctrl-f", "linux"), "Ctrl+F");
+      assert.deepEqual(_.humanizeKeystroke("cmdorctrl-f", "win32"), "Ctrl+F");
+      assert.deepEqual(_.humanizeKeystroke("cmdorctrl-shift-f", "darwin"), "⌘⇧F");
+      assert.deepEqual(_.humanizeKeystroke("cmdorctrl-shift-f", "linux"), "Ctrl+Shift+F");
     });
   });
   describe("::deepExtend(objects...)", function () {
@@ -237,8 +248,8 @@ describe("underscore extensions", function () {
         },
       };
       result = _.deepExtend(first, second);
-      expect(result).toBe(first);
-      expect(result).toEqual({
+      assert.equal(result, first);
+      assert.deepEqual(result, {
         things: {
           string: "cool",
           boolean: false,
@@ -253,7 +264,7 @@ describe("underscore extensions", function () {
           },
         },
       });
-      return expect(result.things.newObject).not.toBe(second.things.newObject);
+      assert.notEqual(result.things.newObject, second.things.newObject);
     });
     it("prefers values from later objects over those from earlier objects", function () {
       var first, second;
@@ -267,13 +278,13 @@ describe("underscore extensions", function () {
         things: false,
         otherThings: null,
       };
-      return expect(_.deepExtend(first, second)).toEqual({
+      assert.deepEqual(_.deepExtend(first, second), {
         things: false,
         otherThings: null,
       });
     });
-    return it("overrides objects with scalar values", function () {
-      expect(
+    it("overrides objects with scalar values", function () {
+      assert.deepEqual(
         _.deepExtend(
           {
             a: {
@@ -284,10 +295,11 @@ describe("underscore extensions", function () {
             a: "d",
           },
         ),
-      ).toEqual({
-        a: "d",
-      });
-      expect(
+        {
+          a: "d",
+        },
+      );
+      assert.deepEqual(
         _.deepExtend(
           {
             a: {
@@ -303,12 +315,13 @@ describe("underscore extensions", function () {
             },
           },
         ),
-      ).toEqual({
-        a: {
-          e: "f",
+        {
+          a: {
+            e: "f",
+          },
         },
-      });
-      return expect(
+      );
+      assert.deepEqual(
         _.deepExtend(
           {
             a: {
@@ -322,9 +335,10 @@ describe("underscore extensions", function () {
             a: "e",
           },
         ),
-      ).toEqual({
-        a: "e",
-      });
+        {
+          a: "e",
+        },
+      );
     });
   });
   describe("::deepContains(array, target)", function () {
@@ -348,44 +362,46 @@ describe("underscore extensions", function () {
       ]);
     });
     it("returns true for a matching object in the array", function () {
-      expect(
+      assert.equal(
         _.deepContains(subject, {
           four: 4,
           five: {
             six: 6,
           },
         }),
-      ).toBe(true);
-      return expect(_.deepContains(subject, "omgkittens")).toBe(true);
+        true,
+      );
+      assert.equal(_.deepContains(subject, "omgkittens"), true);
     });
-    return it("returns false when it does not find a match in the array", function () {
-      expect(
+    it("returns false when it does not find a match in the array", function () {
+      assert.equal(
         _.deepContains(subject, {
           four: 4,
           five: {
             six: 7,
           },
         }),
-      ).toBe(false);
-      return expect(_.deepContains(subject, "nope")).toBe(false);
+        false,
+      );
+      assert.equal(_.deepContains(subject, "nope"), false);
     });
   });
   describe("::isSubset(potentialSubset, potentialSuperset)", function () {
-    return it("returns whether the first argument is a subset of the second", function () {
-      expect(_.isSubset([1, 2], [1, 2])).toBeTruthy();
-      expect(_.isSubset([1, 2], [1, 2, 3])).toBeTruthy();
-      expect(_.isSubset([], [1])).toBeTruthy();
-      expect(_.isSubset([], [])).toBeTruthy();
-      return expect(_.isSubset([1, 2], [2, 3])).toBeFalsy();
+    it("returns whether the first argument is a subset of the second", function () {
+      assert.ok(_.isSubset([1, 2], [1, 2]));
+      assert.ok(_.isSubset([1, 2], [1, 2, 3]));
+      assert.ok(_.isSubset([], [1]));
+      assert.ok(_.isSubset([], []));
+      assert.ok(!_.isSubset([1, 2], [2, 3]));
     });
   });
   describe("::isEqual(a, b)", function () {
     it("returns true when the elements are equal, false otherwise", function () {
       var a, b, domElement1, domElement2;
-      expect(_.isEqual(null, null)).toBe(true);
-      expect(_.isEqual("test", "test")).toBe(true);
-      expect(_.isEqual(3, 3)).toBe(true);
-      expect(
+      assert.equal(_.isEqual(null, null), true);
+      assert.equal(_.isEqual("test", "test"), true);
+      assert.equal(_.isEqual(3, 3), true);
+      assert.equal(
         _.isEqual(
           {
             a: "b",
@@ -394,11 +410,12 @@ describe("underscore extensions", function () {
             a: "b",
           },
         ),
-      ).toBe(true);
-      expect(_.isEqual([1, "a"], [1, "a"])).toBe(true);
-      expect(_.isEqual(null, "test")).toBe(false);
-      expect(_.isEqual(3, 4)).toBe(false);
-      expect(
+        true,
+      );
+      assert.equal(_.isEqual([1, "a"], [1, "a"]), true);
+      assert.equal(_.isEqual(null, "test"), false);
+      assert.equal(_.isEqual(3, 4), false);
+      assert.equal(
         _.isEqual(
           {
             a: "b",
@@ -407,8 +424,9 @@ describe("underscore extensions", function () {
             a: "c",
           },
         ),
-      ).toBe(false);
-      expect(
+        false,
+      );
+      assert.equal(
         _.isEqual(
           {
             a: "b",
@@ -418,9 +436,10 @@ describe("underscore extensions", function () {
             c: "d",
           },
         ),
-      ).toBe(false);
-      expect(_.isEqual([1, "a"], [2])).toBe(false);
-      expect(_.isEqual([1, "a"], [1, "b"])).toBe(false);
+        false,
+      );
+      assert.equal(_.isEqual([1, "a"], [2]), false);
+      assert.equal(_.isEqual([1, "a"], [1, "b"]), false);
       a = {
         isEqual: function (other) {
           return other === b;
@@ -431,14 +450,14 @@ describe("underscore extensions", function () {
           return other === "test";
         },
       };
-      expect(_.isEqual(a, null)).toBe(false);
-      expect(_.isEqual(a, "test")).toBe(false);
-      expect(_.isEqual(a, b)).toBe(true);
-      expect(_.isEqual(null, b)).toBe(false);
-      expect(_.isEqual("test", b)).toBe(true);
-      expect(_.isEqual(/a/, /a/g)).toBe(false);
-      expect(_.isEqual(/a/, /b/)).toBe(false);
-      expect(_.isEqual(/a/gi, /a/gi)).toBe(true);
+      assert.equal(_.isEqual(a, null), false);
+      assert.equal(_.isEqual(a, "test"), false);
+      assert.equal(_.isEqual(a, b), true);
+      assert.equal(_.isEqual(null, b), false);
+      assert.equal(_.isEqual("test", b), true);
+      assert.equal(_.isEqual(/a/, /a/g), false);
+      assert.equal(_.isEqual(/a/, /b/), false);
+      assert.equal(_.isEqual(/a/gi, /a/gi), true);
       // Simulate DOM element comparison
       domElement1 = {
         nodeType: 1,
@@ -448,10 +467,10 @@ describe("underscore extensions", function () {
         nodeType: 1,
         a: 2,
       };
-      expect(_.isEqual(domElement1, domElement2)).toBe(false);
-      expect(_.isEqual(domElement2, domElement1)).toBe(false);
-      expect(_.isEqual(domElement1, domElement1)).toBe(true);
-      return expect(_.isEqual(domElement2, domElement2)).toBe(true);
+      assert.equal(_.isEqual(domElement1, domElement2), false);
+      assert.equal(_.isEqual(domElement2, domElement1), false);
+      assert.equal(_.isEqual(domElement1, domElement1), true);
+      assert.equal(_.isEqual(domElement2, domElement2), true);
     });
     it("calls custom equality methods with stacks so they can participate in cycle-detection", function () {
       var X, Y, x1, x2, y1, y2;
@@ -473,20 +492,20 @@ describe("underscore extensions", function () {
       y2 = new Y();
       x2.y = y2;
       y2.x = x2;
-      return expect(_.isEqual(x1, x2)).toBe(true);
+      assert.equal(_.isEqual(x1, x2), true);
     });
-    return it("only accepts arrays as stack arguments to avoid accidentally calling with other objects", function () {
-      expect(function () {
+    it("only accepts arrays as stack arguments to avoid accidentally calling with other objects", function () {
+      assert.doesNotThrow(function () {
         return _.isEqual({}, {}, "junk");
-      }).not.toThrow();
-      return expect(function () {
+      });
+      assert.doesNotThrow(function () {
         return _.isEqual({}, {}, [], "junk");
-      }).not.toThrow();
+      });
     });
   });
   describe("::isEqualForProperties(a, b, properties...)", function () {
-    return it("compares two objects for equality using just the specified properties", function () {
-      expect(
+    it("compares two objects for equality using just the specified properties", function () {
+      assert.equal(
         _.isEqualForProperties(
           {
             a: 1,
@@ -501,8 +520,9 @@ describe("underscore extensions", function () {
           "a",
           "b",
         ),
-      ).toBe(true);
-      return expect(
+        true,
+      );
+      assert.equal(
         _.isEqualForProperties(
           {
             a: 1,
@@ -517,38 +537,39 @@ describe("underscore extensions", function () {
           "a",
           "c",
         ),
-      ).toBe(false);
+        false,
+      );
     });
   });
   describe("::capitalize(word)", function () {
-    return it("capitalizes the word", function () {
-      expect(_.capitalize("")).toBe("");
-      expect(_.capitalize(null)).toBe("");
-      expect(_.capitalize()).toBe("");
-      expect(_.capitalize("Github")).toBe("GitHub");
-      return expect(_.capitalize("test")).toBe("Test");
+    it("capitalizes the word", function () {
+      assert.equal(_.capitalize(""), "");
+      assert.equal(_.capitalize(null), "");
+      assert.equal(_.capitalize(), "");
+      assert.equal(_.capitalize("Github"), "GitHub");
+      assert.equal(_.capitalize("test"), "Test");
     });
   });
   describe("::dasherize(word)", function () {
-    return it("dasherizes the word", function () {
-      expect(_.dasherize("")).toBe("");
-      expect(_.dasherize(null)).toBe("");
-      expect(_.dasherize()).toBe("");
-      expect(_.dasherize("a_b")).toBe("a-b");
-      return expect(_.dasherize("test")).toBe("test");
+    it("dasherizes the word", function () {
+      assert.equal(_.dasherize(""), "");
+      assert.equal(_.dasherize(null), "");
+      assert.equal(_.dasherize(), "");
+      assert.equal(_.dasherize("a_b"), "a-b");
+      assert.equal(_.dasherize("test"), "test");
     });
   });
   describe("::uncamelcase(string)", function () {
-    return it("uncamelcases the string", function () {
-      expect(_.uncamelcase("")).toBe("");
-      expect(_.uncamelcase(null)).toBe("");
-      expect(_.uncamelcase()).toBe("");
-      expect(_.uncamelcase("a_b")).toBe("A b");
-      expect(_.uncamelcase("TheOffice")).toBe("The Office");
-      expect(_.uncamelcase("theOffice")).toBe("The Office");
-      expect(_.uncamelcase("test")).toBe("Test");
-      expect(_.uncamelcase(" test ")).toBe("Test");
-      return expect(_.uncamelcase("__ParksAndRec")).toBe("Parks And Rec");
+    it("uncamelcases the string", function () {
+      assert.equal(_.uncamelcase(""), "");
+      assert.equal(_.uncamelcase(null), "");
+      assert.equal(_.uncamelcase(), "");
+      assert.equal(_.uncamelcase("a_b"), "A b");
+      assert.equal(_.uncamelcase("TheOffice"), "The Office");
+      assert.equal(_.uncamelcase("theOffice"), "The Office");
+      assert.equal(_.uncamelcase("test"), "Test");
+      assert.equal(_.uncamelcase(" test "), "Test");
+      assert.equal(_.uncamelcase("__ParksAndRec"), "Parks And Rec");
     });
   });
   describe("::valueForKeyPath(object, keyPath)", function () {
@@ -561,11 +582,11 @@ describe("underscore extensions", function () {
           },
         },
       };
-      expect(_.valueForKeyPath(object, "a.b.c")).toBe(2);
-      expect(_.valueForKeyPath(object, "a.b")).toEqual({
+      assert.equal(_.valueForKeyPath(object, "a.b.c"), 2);
+      assert.deepEqual(_.valueForKeyPath(object, "a.b"), {
         c: 2,
       });
-      return expect(_.valueForKeyPath(object, "a.x")).toBeUndefined();
+      assert.equal(_.valueForKeyPath(object, "a.x"), undefined);
     });
     it("retrieves the value at the when the key contains a dot", function () {
       var object;
@@ -576,13 +597,13 @@ describe("underscore extensions", function () {
           },
         },
       };
-      expect(_.valueForKeyPath(object, "a.b.c\\.d")).toBe(2);
-      expect(_.valueForKeyPath(object, "a.b")).toEqual({
+      assert.equal(_.valueForKeyPath(object, "a.b.c\\.d"), 2);
+      assert.deepEqual(_.valueForKeyPath(object, "a.b"), {
         "c\\.d": 2,
       });
-      return expect(_.valueForKeyPath(object, "a.x")).toBeUndefined();
+      assert.equal(_.valueForKeyPath(object, "a.x"), undefined);
     });
-    return it("returns the object when no key path is given", function () {
+    it("returns the object when no key path is given", function () {
       var object;
       object = {
         a: {
@@ -591,8 +612,8 @@ describe("underscore extensions", function () {
           },
         },
       };
-      expect(_.valueForKeyPath(object, null)).toBe(object);
-      return expect(_.valueForKeyPath(object)).toBe(object);
+      assert.equal(_.valueForKeyPath(object, null), object);
+      assert.equal(_.valueForKeyPath(object), object);
     });
   });
   describe("::setValueForKeyPath(object, keyPath, value)", function () {
@@ -601,7 +622,7 @@ describe("underscore extensions", function () {
       object = {};
       _.setValueForKeyPath(object, "a.b.c", 1);
       _.setValueForKeyPath(object, "d", 2);
-      return expect(object).toEqual({
+      assert.deepEqual(object, {
         a: {
           b: {
             c: 1,
@@ -610,12 +631,12 @@ describe("underscore extensions", function () {
         d: 2,
       });
     });
-    return it("assigns a value at the given key path when the key has a dot in it", function () {
+    it("assigns a value at the given key path when the key has a dot in it", function () {
       var object;
       object = {};
       _.setValueForKeyPath(object, "a.b.c", 1);
       _.setValueForKeyPath(object, "d\\.e", 2);
-      return expect(object).toEqual({
+      assert.deepEqual(object, {
         a: {
           b: {
             c: 1,
@@ -626,7 +647,7 @@ describe("underscore extensions", function () {
     });
   });
   describe("::hasKeyPath(object, keyPath)", function () {
-    return it("determines whether the given object has properties along the given key path", function () {
+    it("determines whether the given object has properties along the given key path", function () {
       var object;
       object = {
         a: {
@@ -636,15 +657,15 @@ describe("underscore extensions", function () {
           "d\\.e": 3,
         },
       };
-      expect(_.hasKeyPath(object, "a")).toBe(true);
-      expect(_.hasKeyPath(object, "a.b.c")).toBe(true);
-      expect(_.hasKeyPath(object, "a.b.c.d")).toBe(false);
-      expect(_.hasKeyPath(object, "a.x")).toBe(false);
-      return expect(_.hasKeyPath(object, "a.d\\.e")).toBe(true);
+      assert.equal(_.hasKeyPath(object, "a"), true);
+      assert.equal(_.hasKeyPath(object, "a.b.c"), true);
+      assert.equal(_.hasKeyPath(object, "a.b.c.d"), false);
+      assert.equal(_.hasKeyPath(object, "a.x"), false);
+      assert.equal(_.hasKeyPath(object, "a.d\\.e"), true);
     });
   });
   describe("deepClone(object)", function () {
-    return it("clones nested object", function () {
+    it("clones nested object", function () {
       var object;
       object = {
         a: {
@@ -658,16 +679,16 @@ describe("underscore extensions", function () {
           f: [4, "abc"],
         },
       };
-      return expect(_.deepClone(object)).toEqual(object);
+      assert.deepEqual(_.deepClone(object), object);
     });
   });
-  return describe("::escapeRegExp(string)", function () {
+  describe("::escapeRegExp(string)", function () {
     it("returns a regular expression pattern that can will match the given string", function () {
       var check;
       check = function (source) {
         var regex;
         regex = new RegExp(_.escapeRegExp(source));
-        return expect(source.match(regex)[0]).toBe(source);
+        assert.equal(source.match(regex)[0], source);
       };
       check("ab");
       check("a[b");
@@ -682,10 +703,10 @@ describe("underscore extensions", function () {
       check("a?b?");
       return check("a...b...");
     });
-    return it("returns a pattern that can be used within a character class", function () {
+    it("returns a pattern that can be used within a character class", function () {
       var regex;
       regex = new RegExp(`[${_.escapeRegExp("a-b")}]`);
-      return expect("-".match(regex)[0]).toBe("-");
+      assert.equal("-".match(regex)[0], "-");
     });
   });
 });
